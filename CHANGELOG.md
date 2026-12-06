@@ -4,6 +4,8 @@ Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/e
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
 ### Added
 - iOS workflow: builds the companion app and runs its unit tests on a macOS runner.
 - API contract test: the iOS tests decode a `/incidents` fixture generated from the real serializer,
