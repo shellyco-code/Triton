@@ -23,11 +23,12 @@ propose, and every proposal goes through ordinary code checks before anything ch
 
 ## Demo
 
-<!-- TODO: record docs/demo.gif, then replace this comment with: ![Triton demo](docs/demo.gif) -->
+![Triton demo](docs/demo.gif)
 
-A screen recording is coming. It will show the same flow you can run yourself with the
-[quickstart](#quickstart-local-cluster): `break_stuff crashloop` breaks a Deployment, the poller
-picks it up, the agent investigates, and the restart is approved from the dashboard.
+Recorded against a local kind cluster with the [quickstart](#quickstart-local-cluster):
+`break_stuff all` breaks three Deployments, the poller picks them up, and the agent investigates
+each one. None of them gets a restart proposal: the crash-loop container fails on every start, so a
+restart wouldn't fix it, and the agent says so instead of proposing one.
 
 ## Design notes
 
@@ -97,9 +98,11 @@ python -m app.chaos.break_stuff all       # crashloop + OOM + bad image, in name
 python -m app.chaos.break_stuff cleanup
 ```
 
-Within a minute or two the dashboard shows three incidents. The crash loop gets a `restart_pod`
-proposal with an **Approve restart** button. The OOM and bad-image incidents are flagged
-*Needs a human*, with the fix spelled out.
+Within a minute or two the dashboard shows three incidents, each flagged *Needs a human* with the
+fix spelled out. The crash-loop container exits with an error on every start, so restarting it
+wouldn't help. When the agent does propose `restart_pod` (for a transient failure, like the
+`transient-crash` eval scenario), the incident gets an **Approve restart** button and the restart
+runs through the safety rails.
 
 ## Deploy in-cluster
 

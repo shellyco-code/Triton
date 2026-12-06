@@ -4,6 +4,10 @@ Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/e
 
 ## [Unreleased]
 
+### Docs
+- Demo GIF recorded on a kind cluster; the quickstart no longer claims the chaos crash loop gets a
+  restart proposal (the agent correctly marks it as needing a manual fix).
+
 ## [1.2.0] - 2026-12-07
 
 ### Changed
