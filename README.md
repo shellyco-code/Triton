@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/shellyco-code/Triton/actions/workflows/ci.yml/badge.svg)](https://github.com/shellyco-code/Triton/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
+[![Release](https://img.shields.io/github/v/release/shellyco-code/Triton)](https://github.com/shellyco-code/Triton/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **An AI on-call agent for Kubernetes.** Triton watches a cluster, detects unhealthy pods,
