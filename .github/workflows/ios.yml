@@ -35,8 +35,11 @@ jobs:
           echo "SIMULATOR=$UDID" >> "$GITHUB_ENV"
       - name: Build and test
         run: |
-          xcodebuild test -quiet \
+          set -o pipefail
+          # Full xcodebuild output is very long; keep errors, warnings and test results.
+          xcodebuild test \
             -project TritonCompanion.xcodeproj \
             -scheme TritonCompanion \
             -destination "id=$SIMULATOR" \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | grep -E "error:|warning: |Test Case .*(passed|failed)|Executed [0-9]+ test|\*\* (BUILD|TEST) "
