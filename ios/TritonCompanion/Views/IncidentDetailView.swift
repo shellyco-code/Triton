@@ -45,8 +45,11 @@ struct IncidentDetailView: View {
 
                 section("Proposed action", show: incident.proposedActionType != nil) {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(incident.proposedActionType ?? "") → \(incident.proposedTarget ?? "")")
-                            .font(.subheadline.monospaced())
+                        if incident.proposedActionType == "restart_pod" {
+                            Text("Restart pod \(incident.proposedTarget ?? "")").font(.subheadline.monospaced())
+                        } else {
+                            Text("No automatic action. Suggested fix:").font(.subheadline).bold()
+                        }
                         if let reason = incident.proposalReason { Text(reason).font(.subheadline) }
                         if let detail = incident.statusDetail {
                             Text("Outcome: \(detail)").font(.caption).foregroundStyle(.secondary)
@@ -54,7 +57,7 @@ struct IncidentDetailView: View {
                     }
                 }
 
-                section("Tool execution trace", show: !incident.toolTrace.isEmpty) {
+                section("What the agent looked at", show: !incident.toolTrace.isEmpty) {
                     ForEach(Array(incident.toolTrace.enumerated()), id: \.offset) { _, call in
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {

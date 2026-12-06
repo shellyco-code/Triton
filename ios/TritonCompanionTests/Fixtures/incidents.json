@@ -1,0 +1,77 @@
+[
+  {
+    "id": 2,
+    "pod_name": "api-5cc59-lzfzl",
+    "namespace": "shop",
+    "workload": "ReplicaSet/api-5cc59",
+    "issues": [
+      "last_terminated:OOMKilled"
+    ],
+    "detected_at": "2026-12-06T22:11:30+00:00",
+    "diagnosis_id": 2,
+    "diagnosis": "OOMKilled: the 50Mi memory limit is below what the process needs.",
+    "tool_trace": [
+      {
+        "tool": "get_pod_events",
+        "input": {},
+        "ok": true,
+        "duration_ms": 27
+      }
+    ],
+    "agent_iterations": 0,
+    "triage_duration_ms": 0,
+    "tokens": 0,
+    "model": null,
+    "proposed_action_type": "manual_intervention",
+    "proposed_target": "api-5cc59-lzfzl",
+    "proposal_reason": "Raise the memory limit.",
+    "action_status": "manual_intervention",
+    "status_detail": null,
+    "executed_at": null
+  },
+  {
+    "id": 1,
+    "pod_name": "orders-worker-7d9f8-x2kqp",
+    "namespace": "shop",
+    "workload": "ReplicaSet/orders-worker-7d9f8",
+    "issues": [
+      "waiting_reason:CrashLoopBackOff",
+      "high_restart_count:4"
+    ],
+    "detected_at": "2026-12-06T22:11:30+00:00",
+    "diagnosis_id": 1,
+    "diagnosis": "Worker lost its queue connection during a failover; the queue is healthy again.",
+    "tool_trace": [
+      {
+        "tool": "describe_pod",
+        "input": {},
+        "ok": true,
+        "duration_ms": 31
+      },
+      {
+        "tool": "get_pod_logs",
+        "input": {
+          "previous": true
+        },
+        "ok": true,
+        "duration_ms": 40
+      },
+      {
+        "tool": "(invalid tool call)",
+        "input": {},
+        "ok": false,
+        "error": "Failed to parse tool call arguments"
+      }
+    ],
+    "agent_iterations": 4,
+    "triage_duration_ms": 2400,
+    "tokens": 4800,
+    "model": "openai/gpt-oss-120b",
+    "proposed_action_type": "restart_pod",
+    "proposed_target": "orders-worker-7d9f8-x2kqp",
+    "proposal_reason": "Transient dependency failure.",
+    "action_status": "pending_approval",
+    "status_detail": null,
+    "executed_at": null
+  }
+]

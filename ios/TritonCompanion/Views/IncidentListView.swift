@@ -91,7 +91,7 @@ struct StatusPillView: View {
     var body: some View {
         Text(label)
             .font(.caption2)
-            .fontWeight(.bold)
+            .fontWeight(.semibold)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color.opacity(0.2))
@@ -101,13 +101,14 @@ struct StatusPillView: View {
 
     private var label: String {
         switch status {
-        case nil: return "TRIAGING"
-        case "pending_approval": return "NEEDS APPROVAL"
-        case "executed": return "RESTARTED"
-        case "skipped_by_safety": return "BLOCKED"
-        case "manual_intervention": return "NEEDS HUMAN"
-        case "parse_error": return "PARSE ERROR"
-        case let other?: return other.uppercased()
+        case nil: return "Investigating"
+        case "pending_approval": return "Awaiting approval"
+        case "executed": return "Restarted"
+        case "skipped_by_safety": return "Blocked"
+        case "failed": return "Failed"
+        case "manual_intervention": return "Manual fix"
+        case "parse_error": return "Unparsed answer"
+        case let other?: return other
         }
     }
 
