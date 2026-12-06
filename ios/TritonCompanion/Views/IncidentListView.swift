@@ -3,8 +3,11 @@ import SwiftUI
 struct IncidentListView: View {
     @State private var viewModel: IncidentListViewModel
 
-    init(viewModel: IncidentListViewModel = IncidentListViewModel()) {
-        _viewModel = State(initialValue: viewModel)
+    // The view model is @MainActor, so it's created inside the (main-actor) initializer
+    // rather than in a default argument, which is evaluated outside any actor.
+    @MainActor
+    init(viewModel: IncidentListViewModel? = nil) {
+        _viewModel = State(initialValue: viewModel ?? IncidentListViewModel())
     }
 
     var body: some View {
