@@ -9,8 +9,25 @@ investigates them with an LLM tool-calling loop (logs, events, pod spec), writes
 root-cause diagnosis, and proposes a fix. Restarts run only after they pass a set of
 **deterministic safety rails**, and by default only after a human approves them.
 
+## Why this exists
+
+On-call engineers get woken up for pod failures, and a lot of them turn out to be routine: a bad
+image tag, a memory limit set too low, a dependency that dropped for a minute. The first ten minutes
+are usually the same steps (read the events, read the logs, check the spec) before anyone decides
+anything. Triton does those steps and writes up what it found, so whoever gets paged starts with a
+diagnosis instead of a blank terminal. The model is never trusted to act on its own: it can only
+propose, and every proposal goes through ordinary code checks before anything changes in the cluster.
+
 ![Triton dashboard](docs/dashboard.png)
 <sub>Running against a local kind cluster with the chaos scenarios deployed. Each incident shows the diagnosis, the proposed action and its safety outcome, and every tool call the agent made.</sub>
+
+## Demo
+
+<!-- TODO: record docs/demo.gif, then replace this comment with: ![Triton demo](docs/demo.gif) -->
+
+A screen recording is coming. It will show the same flow you can run yourself with the
+[quickstart](#quickstart-local-cluster): `break_stuff crashloop` breaks a Deployment, the poller
+picks it up, the agent investigates, and the restart is approved from the dashboard.
 
 ## Design notes
 
@@ -225,12 +242,23 @@ deploy/k8s/                     RBAC, Deployment, Service (kustomize)
 tests/                          pytest suite
 ```
 
-## Roadmap
+## Limitations and roadmap
 
-- More remediations behind the same rails (`rollout undo`, scale) with dry-run diffs
-- Pluggable LLM providers (OpenAI-compatible, local models via Ollama)
-- Postgres + Alembic migrations for multi-replica deployments
-- Helm chart
+Things that are true today and that I'd want to fix next:
+
+- **Restart is the only automated action.** The executor supports `restart_pod` and nothing else;
+  every other proposal becomes `manual_intervention`. Next: `rollout undo` and scaling behind the
+  same rails, with a dry-run diff shown before approval.
+- **The eval set is small.** Six scenarios, and root cause is scored by keyword match, so a
+  diagnosis can name the right word for the wrong reason. Next: more scenarios recorded from real
+  clusters and a stricter root-cause check.
+- **SQLite, single replica.** Incidents live in SQLite, tables are created at startup without
+  migrations, and the poller runs inside the API process, so the deployment runs one replica.
+  Next: Postgres with Alembic and leader election for the poller.
+- **Polling, not watching.** Pods are scanned every 30 seconds rather than through the Kubernetes
+  watch API, so detection can lag by up to one interval.
+- **One LLM provider.** Only Groq is wired in. Next: OpenAI-compatible endpoints and local models
+  through Ollama, compared with the same eval harness, plus a Helm chart.
 
 ## Contributing
 

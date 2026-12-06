@@ -30,7 +30,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logger = logging.getLogger("triton")
 
 DASHBOARD = Path(__file__).parent / "static" / "dashboard.html"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 @asynccontextmanager

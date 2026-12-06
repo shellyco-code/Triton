@@ -4,9 +4,14 @@ Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/e
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
 ### Changed
 - Default model is now `openai/gpt-oss-120b` (Groq retired `llama-3.3-70b-versatile`).
 - Clearer restart vs. manual-fix criteria in the system prompt (eval action accuracy 83% -> 100%).
+- Dependencies updated: fastapi 0.162, kubernetes client 37, pydantic 2.14, sqlalchemy 2.0.58,
+  uvicorn 0.54, pytest 9, ruff 0.17. CI actions bumped to their current major versions.
+- README: added motivation, a demo section and an honest limitations list.
 
 ### Fixed
 - Malformed tool calls rejected by the provider (HTTP 400 `tool_use_failed`) no longer abort the
