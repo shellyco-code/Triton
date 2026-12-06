@@ -4,9 +4,19 @@ Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/e
 
 ## [Unreleased]
 
+### Added
+- `flaky` chaos scenario: a worker that loses its queue connection during a two-minute failover.
+  It's the transient case where a restart is the right call, so the demo now covers the approval flow.
+
+### Changed
+- Dashboard redesigned as a single incident table with expandable rows instead of summary tiles
+  and cards. It uses system fonts only, so it no longer loads anything from Google Fonts (useful
+  when it runs inside a cluster without internet access). "Needs a human" is now "Manual fix".
+
 ### Docs
-- Demo GIF recorded on a kind cluster; the quickstart no longer claims the chaos crash loop gets a
-  restart proposal (the agent correctly marks it as needing a manual fix).
+- Demo GIF and screenshot recorded on a kind cluster, including a real approved restart.
+- The quickstart no longer claims the chaos crash loop gets a restart proposal (it fails on every
+  start, and the agent correctly marks it as a manual fix).
 
 ## [1.2.0] - 2026-12-07
 

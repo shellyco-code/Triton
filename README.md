@@ -20,16 +20,22 @@ diagnosis instead of a blank terminal. The model is never trusted to act on its 
 propose, and every proposal goes through ordinary code checks before anything changes in the cluster.
 
 ![Triton dashboard](docs/dashboard.png)
-<sub>Running against a local kind cluster with the chaos scenarios deployed. Each incident shows the diagnosis, the proposed action and its safety outcome, and every tool call the agent made.</sub>
+<sub>A real run on a local kind cluster. The expanded incident is a worker that lost its queue connection during a failover: the agent proposed a restart, it was approved, and the executor deleted the pod after the safety checks passed.</sub>
 
 ## Demo
 
 ![Triton demo](docs/demo.gif)
 
-Recorded against a local kind cluster with the [quickstart](#quickstart-local-cluster):
-`break_stuff all` breaks three Deployments, the poller picks them up, and the agent investigates
-each one. None of them gets a restart proposal: the crash-loop container fails on every start, so a
-restart wouldn't fix it, and the agent says so instead of proposing one.
+Recorded against a local kind cluster with the [quickstart](#quickstart-local-cluster). Nothing in
+it is staged: `break_stuff all` breaks four Deployments, the poller finds them, and the agent
+investigates each one.
+
+- **chaos-flaky** loses its queue connection while the queue fails over. The agent calls it
+  transient and proposes a restart. Once the queue is back, the restart is approved, and the new
+  pod comes up healthy.
+- **chaos-crashloop**, **chaos-oom** and **chaos-badimage** fail the same way on every start, so
+  the agent marks them *Manual fix* and says what to change instead of proposing a restart that
+  wouldn't help.
 
 ## Design notes
 
@@ -95,15 +101,14 @@ uvicorn app.main:app --reload
 Open http://localhost:8000. In another terminal, break things:
 
 ```bash
-python -m app.chaos.break_stuff all       # crashloop + OOM + bad image, in namespace triton-chaos
+python -m app.chaos.break_stuff all       # flaky + crashloop + OOM + bad image, in namespace triton-chaos
 python -m app.chaos.break_stuff cleanup
 ```
 
-Within a minute or two the dashboard shows three incidents, each flagged *Needs a human* with the
-fix spelled out. The crash-loop container exits with an error on every start, so restarting it
-wouldn't help. When the agent does propose `restart_pod` (for a transient failure, like the
-`transient-crash` eval scenario), the incident gets an **Approve restart** button and the restart
-runs through the safety rails.
+Within a minute or two the dashboard shows four incidents. `chaos-flaky` gets a restart proposal
+with an **Approve restart** button. Its queue "fails over" for the first two minutes after you run
+the command, so approve it after that, or the new pod will hit the same failover. The other three
+are marked *Manual fix*, with the fix spelled out.
 
 ## Deploy in-cluster
 
@@ -220,7 +225,7 @@ numbers as a regression check rather than a benchmark. New scenarios are very we
 ## Development
 
 ```bash
-make test        # 46 tests, no cluster or API key needed (fake LLM + fake k8s)
+make test        # 48 tests, no cluster or API key needed (fake LLM + fake k8s)
 make lint
 make demo        # dashboard on sample data, no cluster needed
 ```
