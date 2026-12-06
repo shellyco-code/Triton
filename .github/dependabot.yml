@@ -12,3 +12,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule: {interval: monthly}
+    ignore:
+      # Stay on the Python versions CI tests (3.10 / 3.12) until the dependencies ship wheels for newer ones.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor"]
