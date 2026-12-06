@@ -5,7 +5,7 @@ Each scenario is a Deployment (not a bare Pod) so a restart remediation
 actually gets the pod recreated by its ReplicaSet.
 
 Usage:
-    python -m app.chaos.break_stuff crashloop|oom|badimage|all
+    python -m app.chaos.break_stuff flaky|crashloop|oom|badimage|all
     python -m app.chaos.break_stuff cleanup
 """
 
@@ -15,8 +15,10 @@ import argparse
 import shutil
 import subprocess
 import sys
+import time
 
 NAMESPACE = "triton-chaos"
+FLAKY_FAILOVER_SECONDS = 120
 LABEL = "app.kubernetes.io/part-of=triton-chaos"
 
 
@@ -41,7 +43,29 @@ spec:
 
 
 SCENARIOS = {
-    # Crashes ~20s after start: a restart "helps" briefly - tests the restart rate limit.
+    # The queue it consumes from fails over during the first two minutes after apply, and the
+    # worker exits whenever its connection is reset. A transient failure: once the queue is
+    # stable again, a restart gets the worker running without waiting out CrashLoopBackOff.
+    "flaky": _deployment(
+        "chaos-flaky",
+        """      - name: worker
+        image: busybox:1.36
+        env: [{name: FAILOVER_UNTIL, value: "__FAILOVER_UNTIL__"}]
+        command: ["sh", "-c"]
+        args:
+          - |
+            echo "INFO starting worker"
+            echo "INFO connected to amqp://queue.internal:5672"
+            if [ "$(date +%s)" -lt "$FAILOVER_UNTIL" ]; then
+              sleep 8
+              echo "ERROR connection reset by peer (queue failover in progress)" >&2
+              echo "FATAL lost connection to queue, exiting" >&2
+              exit 1
+            fi
+            echo "INFO consuming jobs"
+            exec sleep 86400""",
+    ),
+    # Fails on every start, ~20s in. A restart doesn't fix it - needs a code or config change.
     "crashloop": _deployment(
         "chaos-crashloop",
         """      - name: crasher
@@ -76,7 +100,8 @@ def _kubectl(*args: str, stdin: str | None = None) -> None:
 
 def apply(names: list[str]) -> None:
     namespace = f"apiVersion: v1\nkind: Namespace\nmetadata:\n  name: {NAMESPACE}\n"
-    manifests = "---".join([namespace, *(SCENARIOS[n] for n in names)])
+    failover_until = str(int(time.time()) + FLAKY_FAILOVER_SECONDS)
+    manifests = "---".join([namespace, *(SCENARIOS[n].replace("__FAILOVER_UNTIL__", failover_until) for n in names)])
     _kubectl("apply", "-f", "-", stdin=manifests)
     print(f"Applied {', '.join(names)} in namespace '{NAMESPACE}'. Watch: kubectl get pods -n {NAMESPACE} -w")
 
