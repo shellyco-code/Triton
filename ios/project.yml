@@ -23,3 +23,23 @@ targets:
         SWIFT_VERSION: "5.10"
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
+
+  TritonCompanionTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TritonCompanionTests]
+    dependencies:
+      - target: TritonCompanion
+    settings:
+      base:
+        SWIFT_VERSION: "5.10"
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  TritonCompanion:
+    build:
+      targets:
+        TritonCompanion: all
+        TritonCompanionTests: [test]
+    test:
+      targets: [TritonCompanionTests]

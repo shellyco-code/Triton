@@ -1,6 +1,7 @@
 # Triton
 
 [![CI](https://github.com/shellyco-code/Triton/actions/workflows/ci.yml/badge.svg)](https://github.com/shellyco-code/Triton/actions/workflows/ci.yml)
+[![iOS](https://github.com/shellyco-code/Triton/actions/workflows/ios.yml/badge.svg)](https://github.com/shellyco-code/Triton/actions/workflows/ios.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.12-blue)
 [![Release](https://img.shields.io/github/v/release/shellyco-code/Triton)](https://github.com/shellyco-code/Triton/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -225,13 +226,16 @@ numbers as a regression check rather than a benchmark.
 ## Development
 
 ```bash
-make test        # 48 tests, no cluster or API key needed (fake LLM + fake k8s)
+make test        # 49 tests, no cluster or API key needed (fake LLM + fake k8s)
 make lint
 make demo        # dashboard on sample data, no cluster needed
 ```
 
 CI runs lint, tests on Python 3.10 and 3.12, a Docker build with a health-check smoke test,
-and `kubeconform` validation of the manifests.
+and `kubeconform` validation of the manifests. A separate workflow builds the iOS app and runs its
+tests on a macOS runner whenever `ios/` changes. Those tests decode an `/incidents` response that
+`tests/test_api_contract.py` generates from the real serializer, so an API change can't silently
+break the app.
 
 ```
 app/
@@ -246,7 +250,7 @@ app/
   observability.py              Prometheus metrics, runtime status, webhooks
 evals/                          recorded scenarios + scoring harness
 scripts/seed_demo_data.py       sample incidents for UI work
-ios/                            SwiftUI companion app (XcodeGen: cd ios && xcodegen)
+ios/                            SwiftUI companion app + tests (XcodeGen: cd ios && xcodegen)
 deploy/k8s/                     RBAC, Deployment, Service (kustomize)
 tests/                          pytest suite
 ```
