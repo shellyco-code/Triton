@@ -5,6 +5,9 @@ Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/e
 ## [Unreleased]
 
 ### Added
+- iOS workflow: builds the companion app and runs its unit tests on a macOS runner.
+- API contract test: the iOS tests decode a `/incidents` fixture generated from the real serializer,
+  and `tests/test_api_contract.py` fails if the API's shape drifts from it.
 - `flaky` chaos scenario: a worker that loses its queue connection during a two-minute failover.
   It's the transient case where a restart is the right call, so the demo now covers the approval flow.
 
@@ -12,6 +15,10 @@ Notable changes. Format based on [Keep a Changelog](https://keepachangelog.com/e
 - Dashboard redesigned as a single incident table with expandable rows instead of summary tiles
   and cards. It uses system fonts only, so it no longer loads anything from Google Fonts (useful
   when it runs inside a cluster without internet access). "Needs a human" is now "Manual fix".
+
+### Fixed
+- The iOS app didn't compile with current Xcode: the list view built its `@MainActor` view model in
+  a default argument. Found by the new iOS build.
 
 ### Docs
 - Demo GIF and screenshot recorded on a kind cluster, including a real approved restart.
