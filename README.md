@@ -208,7 +208,7 @@ How it got there:
   instead of counting them as failures.
 
 Caveats: six scenarios is a small set, and root cause is scored by keyword match, so treat these
-numbers as a regression check rather than a benchmark. New scenarios are very welcome.
+numbers as a regression check rather than a benchmark.
 
 ## Observability
 
@@ -268,11 +268,6 @@ Things that are true today and that I'd want to fix next:
   watch API, so detection can lag by up to one interval.
 - **One LLM provider.** Only Groq is wired in. Next: OpenAI-compatible endpoints and local models
   through Ollama, compared with the same eval harness, plus a Helm chart.
-
-## Contributing
-
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). New eval scenarios are a great first PR.
-Please report security issues privately (see [SECURITY.md](SECURITY.md)).
 
 ## License
 
