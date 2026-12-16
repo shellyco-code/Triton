@@ -2,7 +2,7 @@ fastapi==0.162.5
 uvicorn[standard]==0.54.0
 kubernetes==37.0.3
 groq==1.7.0
-sqlalchemy==2.0.58
+sqlalchemy==2.0.59
 pydantic==2.14.4
 python-dotenv==1.2.4
 prometheus-client==0.26.0
